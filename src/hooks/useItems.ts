@@ -11,9 +11,29 @@ export function useItems() {
         .select('*')
         .eq('active', true)
         .order('name')
-
       if (error) throw new Error(error.message)
       return data
     },
   })
+}
+
+export async function findOrCreateItem(name: string): Promise<string> {
+  const trimmed = name.trim()
+
+  const { data: existing } = await supabase
+    .from('items')
+    .select('id')
+    .ilike('name', trimmed)
+    .single()
+
+  if (existing) return existing.id
+
+  const { data: created, error } = await supabase
+    .from('items')
+    .insert({ name: trimmed })
+    .select('id')
+    .single()
+
+  if (error) throw new Error(error.message)
+  return created.id
 }

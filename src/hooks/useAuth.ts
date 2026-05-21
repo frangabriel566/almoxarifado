@@ -27,19 +27,13 @@ export function useAuth() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        void fetchProfile(session.user.id)
-      } else {
-        setState({ profile: null, loading: false })
-      }
+      if (session?.user) void fetchProfile(session.user.id)
+      else setState({ profile: null, loading: false })
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        void fetchProfile(session.user.id)
-      } else {
-        setState({ profile: null, loading: false })
-      }
+      if (session?.user) void fetchProfile(session.user.id)
+      else setState({ profile: null, loading: false })
     })
 
     return () => listener.subscription.unsubscribe()

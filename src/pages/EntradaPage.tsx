@@ -1,22 +1,21 @@
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { Loader2, PackagePlus } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { useItems } from '@/hooks/useItems'
+import { useItems, findOrCreateItem } from '@/hooks/useItems'
 import { useCreateMovement } from '@/hooks/useMovements'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 const schema = z.object({
-  item_id: z.string().min(1, 'Selecione um item'),
-  quantity: z.coerce.number().int().min(1, 'Quantidade mínima é 1'),
-  notes: z.string().optional(),
+  item_name: z.string().min(1, 'Informe o nome do item'),
+  quantity:  z.coerce.number().int().min(1, 'Quantidade mínima é 1'),
+  notes:     z.string().optional(),
 })
 
 type TForm = z.infer<typeof schema>
@@ -26,28 +25,23 @@ export function EntradaPage() {
   const { data: items } = useItems()
   const { mutateAsync: createMovement } = useCreateMovement()
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<TForm>({ resolver: zodResolver(schema) })
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } =
+    useForm<TForm>({ resolver: zodResolver(schema) })
 
   const onSubmit = async (data: TForm) => {
     if (!profile) return
-
     try {
+      const itemId = await findOrCreateItem(data.item_name)
       await createMovement({
-        movement: { ...data, type: 'entrada' },
-        officeId: profile.office_id,
-        userId: profile.id,
+        movement: { item_id: itemId, type: 'entrada', quantity: data.quantity, notes: data.notes },
+        officeId: profile.office_id!,
+        userId:   profile.id,
       })
-      toast.success('Entrada registrada com sucesso!')
+      toast.success('Entrada registrada!')
       reset()
     } catch (err) {
       console.error('Erro ao registrar entrada:', err)
-      toast.error('Erro ao registrar entrada. Tente novamente.')
+      toast.error('Erro ao registrar entrada.')
     }
   }
 
@@ -58,66 +52,45 @@ export function EntradaPage() {
           <PackagePlus className="h-5 w-5 text-emerald-600" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Entrada de Material</h1>
-          <p className="text-sm text-muted-foreground">Registrar recebimento de equipamentos</p>
+          <h1 className="text-xl font-bold text-foreground">Entrada de Material</h1>
+          <p className="text-sm text-muted-foreground">{profile?.office?.city}</p>
         </div>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Dados da entrada</CardTitle>
-          <CardDescription>{profile?.office.city}</CardDescription>
+          <CardDescription>Registrado por {profile?.full_name}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={(e) => void handleSubmit(onSubmit)(e)} className="space-y-5">
+
             <div className="space-y-1.5">
-              <Label htmlFor="item_id">Item *</Label>
-              <Controller
-                name="item_id"
-                control={control}
-                render={({ field }) => (
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger id="item_id">
-                      <SelectValue placeholder="Selecione o item..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {items?.map((item) => (
-                        <SelectItem key={item.id} value={item.id}>
-                          {item.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
+              <Label htmlFor="item_name">Item / Equipamento *</Label>
+              <Input
+                id="item_name"
+                placeholder="Ex: Roteador, Drop, Cabo..."
+                list="items-list"
+                autoComplete="off"
+                {...register('item_name')}
               />
-              {errors.item_id && (
-                <p className="text-xs text-destructive">{errors.item_id.message}</p>
-              )}
+              <datalist id="items-list">
+                {items?.map((item) => (
+                  <option key={item.id} value={item.name} />
+                ))}
+              </datalist>
+              {errors.item_name && <p className="text-xs text-destructive">{errors.item_name.message}</p>}
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="quantity">Quantidade *</Label>
-              <Input
-                id="quantity"
-                type="number"
-                min={1}
-                placeholder="0"
-                className="font-mono"
-                {...register('quantity')}
-              />
-              {errors.quantity && (
-                <p className="text-xs text-destructive">{errors.quantity.message}</p>
-              )}
+              <Input id="quantity" type="number" min={1} placeholder="0" className="font-mono" {...register('quantity')} />
+              {errors.quantity && <p className="text-xs text-destructive">{errors.quantity.message}</p>}
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="notes">Observações</Label>
-              <Textarea
-                id="notes"
-                placeholder="Ex: Nota fiscal nº 1234, fornecedor XYZ..."
-                rows={3}
-                {...register('notes')}
-              />
+              <Textarea id="notes" placeholder="Ex: NF nº 1234, fornecedor..." rows={3} {...register('notes')} />
             </div>
 
             <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={isSubmitting}>

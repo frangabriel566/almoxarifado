@@ -1,3 +1,5 @@
+export type TRole = 'user' | 'admin'
+
 export type TOffice = {
   id: string
   city: string
@@ -7,8 +9,9 @@ export type TOffice = {
 export type TProfile = {
   id: string
   full_name: string
-  office_id: string
-  office: TOffice
+  office_id: string | null
+  role: TRole
+  office: TOffice | null
   created_at: string
 }
 
@@ -31,6 +34,8 @@ export type TMovement = {
   created_by: string
   created_at: string
   item?: TItem
+  registered_by?: string
+  office_city?: string
 }
 
 export type TStockRow = {
@@ -48,4 +53,14 @@ export type TMovementInsert = {
   quantity: number
   taken_by?: string
   notes?: string
+}
+
+export type TUserRecord = {
+  id: string
+  full_name: string
+  role: TRole
+  office_id: string | null
+  office: TOffice | null
+  email?: string
+  created_at: string
 }

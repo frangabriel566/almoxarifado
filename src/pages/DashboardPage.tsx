@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 
 export function DashboardPage() {
   const { profile } = useAuth()
-  const { data: stock, isLoading } = useStock(profile?.office_id)
+  const { data: stock, isLoading } = useStock(profile?.office_id ?? undefined)
 
   const totalItems = stock?.reduce((sum, row) => sum + row.quantity, 0) ?? 0
   const lowStockItems = stock?.filter((row) => row.quantity <= 5) ?? []
@@ -23,7 +23,7 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Estoque Atual</h1>
-        <p className="text-sm text-muted-foreground">{profile?.office.city}</p>
+        <p className="text-sm text-muted-foreground">{profile?.office?.city}</p>
       </div>
 
       {/* Cards de resumo */}

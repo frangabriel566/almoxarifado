@@ -1,7 +1,10 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
+import type { TRole } from '@/types'
 
-export function ProtectedRoute({ children }: { children?: React.ReactNode }) {
+type Props = { children?: React.ReactNode; requiredRole?: TRole }
+
+export function ProtectedRoute({ children, requiredRole }: Props) {
   const { profile, loading } = useAuth()
 
   if (loading) {
@@ -12,8 +15,10 @@ export function ProtectedRoute({ children }: { children?: React.ReactNode }) {
     )
   }
 
-  if (!profile) {
-    return <Navigate to="/login" replace />
+  if (!profile) return <Navigate to="/login" replace />
+
+  if (requiredRole && profile.role !== requiredRole) {
+    return <Navigate to="/dashboard" replace />
   }
 
   return <>{children ?? <Outlet />}</>
