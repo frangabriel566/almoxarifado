@@ -4,56 +4,55 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 215 50% 13%;
+    --background: 0 0% 97%;
+    --foreground: 213 50% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 215 50% 13%;
+    --card-foreground: 213 50% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 215 50% 13%;
+    --popover-foreground: 213 50% 12%;
 
-    /* Primary = brand blue #1e4d8c */
-    --primary: 215 64% 34%;
+    /* Primary = brand blue #0984e3 */
+    --primary: 207 91% 46%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 215 50% 13%;
+    --secondary: 207 30% 92%;
+    --secondary-foreground: 213 50% 12%;
 
-    --muted: 214 32% 95%;
-    --muted-foreground: 215 20% 45%;
+    --muted: 207 20% 94%;
+    --muted-foreground: 213 20% 45%;
 
-    /* Accent = brand orange #f97316 */
-    --accent: 25 95% 53%;
+    /* Accent = brand teal #00b894 */
+    --accent: 162 100% 36%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 88%;
-    --input: 214 32% 88%;
-    --ring: 215 64% 34%;
+    --border: 207 20% 88%;
+    --input: 207 20% 88%;
+    --ring: 207 91% 46%;
 
     --radius: 0.5rem;
   }
 
-  * {
-    @apply border-border;
-  }
+  * { @apply border-border; }
 
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
-  }
+  body { @apply bg-background text-foreground font-sans antialiased; }
 }
 
 @layer utilities {
-  .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  .connect-gradient {
+    background: linear-gradient(135deg, #00b894 0%, #00b4d8 40%, #0984e3 70%, #1565c0 100%);
   }
 
-  /* Dense table rows */
-  .table-dense td,
-  .table-dense th {
-    @apply px-3 py-2 text-sm;
+  .connect-gradient-text {
+    background: linear-gradient(90deg, #0984e3 0%, #1565c0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 }
